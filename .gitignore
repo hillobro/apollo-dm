@@ -27,3 +27,6 @@ target
 *.orig
 .flattened-pom.xml
 
+
+# Dameng build output
+/dist/

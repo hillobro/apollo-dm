@@ -1,6 +1,8 @@
 <img src="https://cdn.jsdelivr.net/gh/apolloconfig/apollo@master/doc/images/logo/logo-simple.png" alt="apollo-logo" width="40%">
 
-English | [中文](https://www.apolloconfig.com/#/zh/README)
+English | [中文](https://www.apolloconfig.com/#/zh/README) | **[达梦 DM8 适配版部署指南 (README-DM.md)](./README-DM.md)**
+
+> **Dameng (DM8) Edition (`2.1.0-dm`)**: 本分支基于官方 Apollo v2.1.0 完成达梦数据库（DM8）全链路适配，支持单节点与多节点高可用集群部署，请直接阅读 [README-DM.md](./README-DM.md)。
 
 # Apollo - A reliable configuration management system
 
