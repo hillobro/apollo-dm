@@ -75,7 +75,10 @@ public class InstanceConfigAuditUtil implements InitializingBean {
 
   public boolean audit(String appId, String clusterName, String dataCenter, String
       ip, String configAppId, String configClusterName, String configNamespace, String releaseKey) {
-    return this.audits.offer(new InstanceConfigAuditModel(appId, clusterName, dataCenter, ip,
+    String normalizedDataCenter = (dataCenter == null || dataCenter.trim().isEmpty())
+        ? ConfigConsts.CLUSTER_NAME_DEFAULT
+        : dataCenter;
+    return this.audits.offer(new InstanceConfigAuditModel(appId, clusterName, normalizedDataCenter, ip,
         configAppId, configClusterName, configNamespace, releaseKey));
   }
 

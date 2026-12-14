@@ -34,7 +34,8 @@ spring:
   # DataSource
   datasource:
     hikari:
-      connectionInitSql: set names utf8mb4
+      # connectionInitSql is database-specific; avoid hard-coding it here.
+      # For MySQL you may set: set names utf8mb4
 
 # Tomcat configuration
 server:

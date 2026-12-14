@@ -27,11 +27,11 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "GrayReleaseRule")
-@SQLDelete(sql = "Update GrayReleaseRule set IsDeleted = 1, DeletedAt = ROUND(UNIX_TIMESTAMP(NOW(4))*1000) where Id = ?")
-@Where(clause = "isDeleted = 0")
+@SQLDelete(sql = "Update \"GrayReleaseRule\" set \"IsDeleted\" = 1, \"DeletedAt\" = -\"Id\" where \"Id\" = ?")
+@Where(clause = "\"IsDeleted\" = 0")
 public class GrayReleaseRule extends BaseEntity{
 
-  @Column(name = "appId", nullable = false)
+  @Column(name = "AppId", nullable = false)
   private String appId;
 
   @Column(name = "ClusterName", nullable = false)
@@ -46,7 +46,7 @@ public class GrayReleaseRule extends BaseEntity{
   @Column(name = "Rules")
   private String rules;
 
-  @Column(name = "releaseId", nullable = false)
+  @Column(name = "ReleaseId", nullable = false)
   private Long releaseId;
 
   @Column(name = "BranchStatus", nullable = false)

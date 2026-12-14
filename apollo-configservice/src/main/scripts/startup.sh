@@ -15,8 +15,8 @@
 # limitations under the License.
 #
 SERVICE_NAME=apollo-configservice
-## Adjust log dir if necessary
-LOG_DIR=/opt/logs/100003171
+## Adjust log dir if necessary (use /tmp for local if /opt/logs not writable)
+LOG_DIR=${LOG_DIR:-/opt/logs/100003171}
 ## Adjust server port if necessary
 SERVER_PORT=${SERVER_PORT:=8080}
 
@@ -40,6 +40,10 @@ then
     export SPRING_DATASOURCE_PASSWORD=$DS_PASSWORD
 fi
 export JAVA_OPTS="$JAVA_OPTS -Dserver.port=$SERVER_PORT -Dlogging.file.name=$LOG_DIR/$SERVICE_NAME.log -XX:HeapDumpPath=$LOG_DIR/HeapDumpOnOutOfMemoryError/"
+# Pass APOLLO_PROFILE to JVM for Dameng (dm) or other profiles
+if [ -n "$APOLLO_PROFILE" ]; then
+  export JAVA_OPTS="$JAVA_OPTS -Dapollo_profile=$APOLLO_PROFILE"
+fi
 export APP_NAME=$SERVICE_NAME
 
 PATH_TO_JAR=$SERVICE_NAME".jar"

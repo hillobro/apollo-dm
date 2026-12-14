@@ -28,24 +28,24 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "Item")
-@SQLDelete(sql = "Update Item set IsDeleted = 1, DeletedAt = ROUND(UNIX_TIMESTAMP(NOW(4))*1000) where Id = ?")
-@Where(clause = "isDeleted = 0")
+@SQLDelete(sql = "Update \"Item\" set \"IsDeleted\" = 1, \"DeletedAt\" = -\"Id\" where \"Id\" = ?")
+@Where(clause = "\"IsDeleted\" = 0")
 public class Item extends BaseEntity {
 
   @Column(name = "NamespaceId", nullable = false)
   private long namespaceId;
 
-  @Column(name = "key", nullable = false)
+  @Column(name = "Key", nullable = false)
   private String key;
 
-  @Column(name = "type")
+  @Column(name = "Type")
   private int type;
 
-  @Column(name = "value")
+  @Column(name = "Value")
   @Lob
   private String value;
 
-  @Column(name = "comment")
+  @Column(name = "Comment")
   private String comment;
 
   @Column(name = "LineNum")
@@ -56,7 +56,7 @@ public class Item extends BaseEntity {
   }
 
   public String getKey() {
-    return key;
+    return key == null ? "" : key;
   }
 
   public long getNamespaceId() {
@@ -64,7 +64,7 @@ public class Item extends BaseEntity {
   }
 
   public String getValue() {
-    return value;
+    return value == null ? "" : value;
   }
 
   public void setComment(String comment) {

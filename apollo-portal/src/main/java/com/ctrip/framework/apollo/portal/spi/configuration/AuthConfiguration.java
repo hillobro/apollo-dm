@@ -111,6 +111,7 @@ public class AuthConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingProfile("dm")
     public static JdbcUserDetailsManager jdbcUserDetailsManager(PasswordEncoder passwordEncoder,
         AuthenticationManagerBuilder auth, DataSource datasource) throws Exception {
       JdbcUserDetailsManager jdbcUserDetailsManager = auth.jdbcAuthentication()
@@ -144,6 +145,41 @@ public class AuthConfiguration {
       return new SpringSecurityUserService(passwordEncoder, userRepository, authorityRepository);
     }
 
+  }
+
+  /**
+   * Dameng (DM8) uses double-quoted identifiers; MySQL-style backticks in login queries would fail.
+   * When profile "dm" is active, use this JdbcUserDetailsManager with double-quoted table/column names.
+   */
+  @Configuration
+  @Profile("auth & dm")
+  static class DamengSpringSecurityAuthAutoConfiguration {
+
+    @Bean
+    public static JdbcUserDetailsManager jdbcUserDetailsManager(PasswordEncoder passwordEncoder,
+        AuthenticationManagerBuilder auth, DataSource datasource) throws Exception {
+      JdbcUserDetailsManager jdbcUserDetailsManager = auth.jdbcAuthentication()
+          .passwordEncoder(passwordEncoder).dataSource(datasource)
+          .usersByUsernameQuery("select \"Username\",\"Password\",\"Enabled\" from \"Users\" where \"Username\" = ?")
+          .authoritiesByUsernameQuery(
+              "select \"Username\",\"Authority\" from \"Authorities\" where \"Username\" = ?")
+          .getUserDetailsService();
+
+      jdbcUserDetailsManager.setUserExistsSql("select \"Username\" from \"Users\" where \"Username\" = ?");
+      jdbcUserDetailsManager
+          .setCreateUserSql("insert into \"Users\" (\"Username\", \"Password\", \"Enabled\") values (?,?,?)");
+      jdbcUserDetailsManager
+          .setUpdateUserSql("update \"Users\" set \"Password\" = ?, \"Enabled\" = ? where \"Id\" = (select \"Id\" from \"Users\" where \"Username\" = ?)");
+      jdbcUserDetailsManager.setDeleteUserSql("delete from \"Users\" where \"Id\" = (select \"Id\" from \"Users\" where \"Username\" = ?)");
+      jdbcUserDetailsManager
+          .setCreateAuthoritySql("insert into \"Authorities\" (\"Username\", \"Authority\") values (?,?)");
+      jdbcUserDetailsManager
+          .setDeleteUserAuthoritiesSql("delete from \"Authorities\" where \"Username\" = ?");
+      jdbcUserDetailsManager
+          .setChangePasswordSql("update \"Users\" set \"Password\" = ? where \"Id\" = (select \"Id\" from \"Users\" where \"Username\" = ?)");
+
+      return jdbcUserDetailsManager;
+    }
   }
 
   @Order(99)

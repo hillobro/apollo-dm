@@ -41,10 +41,10 @@ public abstract class BaseEntity {
   @Column(name = "Id")
   private long id;
 
-  @Column(name = "IsDeleted", columnDefinition = "Bit default '0'")
+  @Column(name = "IsDeleted", columnDefinition = "BIT DEFAULT 0")
   protected boolean isDeleted = false;
 
-  @Column(name = "DeletedAt", columnDefinition = "Bigint default '0'")
+  @Column(name = "DeletedAt", columnDefinition = "BIGINT DEFAULT 0")
   protected long deletedAt;
 
   @Column(name = "DataChange_CreatedBy", nullable = false)
@@ -119,6 +119,11 @@ public abstract class BaseEntity {
 
   @PrePersist
   protected void prePersist() {
+    if (this.dataChangeCreatedBy == null || this.dataChangeCreatedBy.trim().isEmpty()) {
+      this.dataChangeCreatedBy = (this.dataChangeLastModifiedBy != null && !this.dataChangeLastModifiedBy.trim().isEmpty())
+          ? this.dataChangeLastModifiedBy
+          : "default";
+    }
     if (this.dataChangeCreatedTime == null) {
         dataChangeCreatedTime = new Date();
     }
