@@ -28,8 +28,8 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "`Commit`")
-@SQLDelete(sql = "Update `Commit` set IsDeleted = true, DeletedAt = ROUND(UNIX_TIMESTAMP(NOW(4))*1000) where Id = ?")
-@Where(clause = "`IsDeleted` = false")
+@SQLDelete(sql = "Update \"Commit\" set \"IsDeleted\" = 1, \"DeletedAt\" = -\"Id\" where \"Id\" = ?")
+@Where(clause = "\"IsDeleted\" = 0")
 public class Commit extends BaseEntity {
 
   @Lob

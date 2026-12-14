@@ -189,7 +189,20 @@ public class PortalConfig extends RefreshableConfig {
   public List<Organization> organizations() {
 
     String organizations = getValue("organizations");
-    return organizations == null ? Collections.emptyList() : GSON.fromJson(organizations, ORGANIZATION);
+    if (organizations == null || organizations.isEmpty()) {
+      return Collections.emptyList();
+    }
+    try {
+      return GSON.fromJson(organizations, ORGANIZATION);
+    } catch (Exception e) {
+      try {
+        String normalized = organizations.replace("\\\"", "\"");
+        return GSON.fromJson(normalized, ORGANIZATION);
+      } catch (Exception e2) {
+        logger.warn("Failed to parse organizations config, return empty list. value: {}", organizations, e);
+        return Collections.emptyList();
+      }
+    }
   }
 
   public String portalAddress() {

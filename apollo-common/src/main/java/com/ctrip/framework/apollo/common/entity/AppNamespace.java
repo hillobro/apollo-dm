@@ -33,8 +33,8 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "`AppNamespace`")
-@SQLDelete(sql = "Update `AppNamespace` set IsDeleted = true, DeletedAt = ROUND(UNIX_TIMESTAMP(NOW(4))*1000) where Id = ?")
-@Where(clause = "`IsDeleted` = false")
+@SQLDelete(sql = "Update \"AppNamespace\" set \"IsDeleted\" = 1, \"DeletedAt\" = -\"Id\" where \"Id\" = ?")
+@Where(clause = "\"IsDeleted\" = 0")
 @ApolloAuditLogDataInfluenceTable(tableName = "AppNamespace")
 public class AppNamespace extends BaseEntity {
 

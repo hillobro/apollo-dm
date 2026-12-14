@@ -27,8 +27,8 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "`Favorite`")
-@SQLDelete(sql = "Update `Favorite` set IsDeleted = true, DeletedAt = ROUND(UNIX_TIMESTAMP(NOW(4))*1000) where Id = ?")
-@Where(clause = "`IsDeleted` = false")
+@SQLDelete(sql = "Update \"Favorite\" set \"IsDeleted\" = 1, \"DeletedAt\" = -\"Id\" where \"Id\" = ?")
+@Where(clause = "\"IsDeleted\" = 0")
 public class Favorite extends BaseEntity {
 
   @Column(name = "`AppId`", nullable = false)

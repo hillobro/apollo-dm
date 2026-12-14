@@ -1,0 +1,15 @@
+# 达梦数据库配置（PortalDB）。生产环境请通过外部 application.properties 或环境变量注入真实地址与密码。
+spring:
+  datasource:
+    driver-class-name: dm.jdbc.driver.DmDriver
+    url: ${spring_datasource_url:jdbc:dm://127.0.0.1:5236?SCHEMA=ApolloPortalDB}
+    username: ${spring_datasource_username:APOLLO}
+    password: ${spring_datasource_password:}
+    hikari:
+      connection-test-query: SELECT 1 FROM DUAL
+      max-lifetime: 600000
+      idle-timeout: 300000
+      keepalive-time: 120000
+      validation-timeout: 5000
+  jpa:
+    database-platform: com.ctrip.framework.apollo.common.jpa.DamengDialect

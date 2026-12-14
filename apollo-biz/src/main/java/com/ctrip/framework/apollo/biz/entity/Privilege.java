@@ -27,8 +27,8 @@ import javax.persistence.Table;
 
 @Entity
 @Table(name = "`Privilege`")
-@SQLDelete(sql = "Update `Privilege` set IsDeleted = true, DeletedAt = ROUND(UNIX_TIMESTAMP(NOW(4))*1000) where Id = ?")
-@Where(clause = "`IsDeleted` = false")
+@SQLDelete(sql = "Update \"Privilege\" set \"IsDeleted\" = 1, \"DeletedAt\" = -\"Id\" where \"Id\" = ?")
+@Where(clause = "\"IsDeleted\" = 0")
 public class Privilege extends BaseEntity {
 
   @Column(name = "`Name`", nullable = false)

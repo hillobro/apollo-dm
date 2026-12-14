@@ -80,6 +80,7 @@
 		<!-- database driver -->
 		<mysql-connector-j.version>8.2.0</mysql-connector-j.version>
 		<postgre.version>42.7.2</postgre.version>
+		<dm-jdbc-driver.version>8.1.3.140</dm-jdbc-driver.version>
 		<!-- Plugins Version sort by alphabet -->
 		<maven-assembly-plugin.version>3.3.0</maven-assembly-plugin.version>
 		<maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
@@ -184,6 +185,11 @@
 				<groupId>com.mysql</groupId>
 				<artifactId>mysql-connector-j</artifactId>
 				<version>${mysql-connector-j.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.dameng</groupId>
+				<artifactId>DmJdbcDriver18</artifactId>
+				<version>${dm-jdbc-driver.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.postgresql</groupId>

@@ -114,17 +114,8 @@ public class InstanceService {
           return null;
         }
 
-        if (o instanceof Integer) {
-          return ((Integer)o).longValue();
-        }
-
-        if (o instanceof Long) {
-          return (Long) o;
-        }
-
-        //for h2 test
-        if (o instanceof BigInteger) {
-          return ((BigInteger) o).longValue();
+        if (o instanceof Number) {
+          return ((Number) o).longValue();
         }
 
         return null;

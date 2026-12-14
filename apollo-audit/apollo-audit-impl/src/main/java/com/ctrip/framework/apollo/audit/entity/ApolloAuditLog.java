@@ -25,28 +25,28 @@ import javax.persistence.Table;
 @Table(name = "`AuditLog`")
 public class ApolloAuditLog extends BaseEntity {
 
-  @Column(name = "TraceId", nullable = false)
+  @Column(name = "`TraceId`", nullable = false)
   private String traceId;
 
-  @Column(name = "SpanId", nullable = false)
+  @Column(name = "`SpanId`", nullable = false)
   private String spanId;
 
-  @Column(name = "ParentSpanId", nullable = true)
+  @Column(name = "`ParentSpanId`", nullable = true)
   private String parentSpanId;
 
-  @Column(name = "FollowsFromSpanId", nullable = true)
+  @Column(name = "`FollowsFromSpanId`", nullable = true)
   private String followsFromSpanId;
 
-  @Column(name = "Operator", nullable = true)
+  @Column(name = "`Operator`", nullable = true)
   private String operator;
 
-  @Column(name = "OpType", nullable = true)
+  @Column(name = "`OpType`", nullable = true)
   private String opType;
 
-  @Column(name = "OpName", nullable = true)
+  @Column(name = "`OpName`", nullable = true)
   private String opName;
 
-  @Column(name = "Description", nullable = true)
+  @Column(name = "`Description`", nullable = true)
   private String description;
 
   public static Builder builder() {

@@ -123,6 +123,11 @@ public abstract class BaseEntity {
 
   @PrePersist
   protected void prePersist() {
+    if (this.dataChangeCreatedBy == null || this.dataChangeCreatedBy.trim().isEmpty()) {
+      this.dataChangeCreatedBy = (this.dataChangeLastModifiedBy != null && !this.dataChangeLastModifiedBy.trim().isEmpty())
+          ? this.dataChangeLastModifiedBy
+          : "default";
+    }
     if (this.dataChangeCreatedTime == null) {
         dataChangeCreatedTime = new Date();
     }

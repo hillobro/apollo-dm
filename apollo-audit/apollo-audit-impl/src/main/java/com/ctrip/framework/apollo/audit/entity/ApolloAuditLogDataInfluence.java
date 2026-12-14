@@ -24,22 +24,22 @@ import javax.persistence.Table;
 @Table(name = "`AuditLogDataInfluence`")
 public class ApolloAuditLogDataInfluence extends BaseEntity {
 
-  @Column(name = "SpanId", nullable = false)
+  @Column(name = "`SpanId`", nullable = false)
   private String spanId;
 
-  @Column(name = "InfluenceEntityName", nullable = false)
+  @Column(name = "`InfluenceEntityName`", nullable = false)
   private String influenceEntityName;
 
-  @Column(name = "InfluenceEntityId", nullable = false)
+  @Column(name = "`InfluenceEntityId`", nullable = false)
   private String influenceEntityId;
 
-  @Column(name = "FieldName")
+  @Column(name = "`FieldName`")
   private String fieldName;
 
-  @Column(name = "FieldOldValue")
+  @Column(name = "`FieldOldValue`")
   private String fieldOldValue;
 
-  @Column(name = "FieldNewValue")
+  @Column(name = "`FieldNewValue`")
   private String fieldNewValue;
 
   public ApolloAuditLogDataInfluence() {
