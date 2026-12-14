@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Apollo 2.1.0 (Dameng DM8) Startup Script
+# Apollo 2.4.0 (Dameng DM8) Startup Script
 #
 # Usage:
 #   Single-node (all 3 services):
@@ -20,7 +20,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BASE_DIR="${APOLLO_DM_HOME:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
 LOG_DIR="${APOLLO_DM_LOG_DIR:-${BASE_DIR}/logs}"
 JVM_OPTS="${JVM_OPTS:--Xms512m -Xmx1024m}"
-VERSION="${APOLLO_VERSION:-2.1.0}"
+VERSION="${APOLLO_VERSION:-2.4.0}"
 
 mkdir -p "$LOG_DIR"
 

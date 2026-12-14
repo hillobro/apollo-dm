@@ -1,6 +1,6 @@
-# Apollo 2.1.0 达梦 DM8 适配版部署与使用指南
+# Apollo 2.4.0 达梦 DM8 适配版部署与使用指南
 
-本分支（`2.1.0-dm`）基于官方 [Apollo v2.1.0](https://github.com/apolloconfig/apollo/releases/tag/v2.1.0) 完整适配国产**达梦数据库（DM8）**，支持**单节点快速部署**与**多节点高可用集群部署**，且对现有 Apollo `1.x` / `2.x` 客户端完全向后兼容。
+本分支（`2.4.0-dm`）基于官方 [Apollo v2.4.0](https://github.com/apolloconfig/apollo/releases/tag/v2.4.0)（Spring Boot `2.7.11` / JDK 8）完整适配国产**达梦数据库（DM8）**，支持**单节点快速部署**与**多节点高可用集群部署**，且对现有 Apollo `1.x` / `2.x` 客户端完全向后兼容。
 
 ---
 
@@ -19,16 +19,16 @@
 
 ## 一、达梦适配改造亮点
 
-相较于官方 MySQL 版 `v2.1.0`，本分支完成了以下核心达梦适配与稳定性修复：
+相较于官方 MySQL 版 `v2.4.0`，本分支完成了以下核心达梦适配与稳定性修复：
 
 | 模块 | 改造内容 |
 | :--- | :--- |
-| **JDBC 驱动** | 通过标准 Maven 依赖引入 `com.dameng:DmJdbcDriver18:8.1.3.140`（自动打入可执行 jar，无需外挂驱动） |
+| **JDBC 驱动与 Profile** | 通过标准 Maven 依赖引入 `com.dameng:DmJdbcDriver18:8.1.3.140`（自动打入可执行 jar，无需外挂驱动）；新增 `application-dm.properties` / `application-dm.yml` 并将 `spring.profiles.group.github` 切换为 `dm`（避免加载 MySQL 专属 `SET NAMES utf8mb4`） |
 | **Hibernate 方言** | 新增 `DamengDialect`、`DamengIdentityColumnSupport`、`DamengGetGeneratedKeysDelegate`，解决 DM8 `IDENTITY` 自增列禁止显式传 `DEFAULT` 及 `getGeneratedKeys()` 列名大小写问题 |
-| **JPA 与 SQL 兼容** | 1. 全部 23 个实体 `@Where` 与 22 个 `@SQLDelete` 统一双引号化，完整兼容大小写敏感模式<br>2. 14 个 Repository 批量软删除改为 `DeletedAt = -Id`（移除 MySQL 专属 `UNIX_TIMESTAMP(NOW(4))`）<br>3. `InstanceConfigRepository` 原生反引号 SQL 改为数据库无关 JPQL<br>4. 移除 MySQL 专属 `set names utf8mb4` 初始化 SQL |
-| **Spring Security 认证** | `AuthConfiguration` 新增 `@Profile("auth & dm")`，提供双引号版 `JdbcUserDetailsManager` 登录与用户管理 SQL |
+| **JPA 与 SQL 兼容** | 1. 全部 23 个实体 `@Where` 与 22 个 `@SQLDelete` 统一双引号化，并为 `apollo-audit` 两张审计表实体补齐列引号，完整兼容大小写敏感模式<br>2. 14 个 Repository 批量软删除改为 `deletedAt = -id`（移除 MySQL 专属 `UNIX_TIMESTAMP(NOW(4))`）<br>3. `InstanceConfigRepository` 原生反引号 SQL 改为数据库无关 JPQL<br>4. 修复 `ItemRepository.countByNamespaceIdAndFilterKeyEmpty` 的 `key <> ''` 改为 `key is not null and length(key) > 0` |
+| **Spring Security 认证** | 复用 `2.4.0` 基于 `dialect.openQuote()` 动态引号机制，配合 `DamengDialect` 原生输出双引号认证 SQL（`spring.profiles.active=auth,dm`） |
 | **达梦空字符串兼容** | 1. `InstanceConfigAuditUtil` 空 `dataCenter` 自动兜底 `"default"`，解决客户端未配 `idc` 时实例列表为 0 的问题<br>2. `Item` 表放开 `Key/Value` 可空并在读取时 `null → ""`，完整支持空值配置与文本模式多行注释/空行<br>3. `AppNamespace.Comment` 放开可空；`BaseEntity` 兜底 `dataChangeCreatedBy` |
-| **建库脚本与连接池** | 提供 `scripts/sql/dm/` 达梦 DM8 建库脚本（ConfigDB 17 表、PortalDB 16 表含 JDBC Session）；内置 HikariCP 达梦探活与保活配置，消除 `Set network timeout error` 日志刷屏 |
+| **建库脚本与连接池** | 提供 `scripts/sql/dm/` 达梦 DM8 建库脚本（ConfigDB 19 表、PortalDB 18 表，含 2.4.0 新增 `AuditLog`/`AuditLogDataInfluence` 与 JDBC Session）；内置 HikariCP 达梦探活与保活配置，消除 `Set network timeout error` 日志刷屏 |
 
 ---
 
@@ -48,7 +48,7 @@
 项目内置了一键构建与打包脚本，执行后自动完成三服务编译并组装可直接部署的发布包：
 
 ```bash
-git clone -b 2.1.0-dm git@github.com:hillobro/apollo-dm.git
+git clone -b 2.4.0-dm git@github.com:hillobro/apollo-dm.git
 cd apollo-dm
 
 # 如本机存在多个 JDK，建议指定 JDK 8
@@ -61,20 +61,20 @@ export JAVA_HOME=/path/to/jdk1.8
 
 ```text
 dist/
-├── apollo-dm-2.1.0.tar.gz                   # 完整发布压缩包（直接上传目标服务器解压即用）
-└── apollo-dm-2.1.0/
+├── apollo-dm-2.4.0.tar.gz                   # 完整发布压缩包（直接上传目标服务器解压即用）
+└── apollo-dm-2.4.0/
     ├── README.md                            # 本文档
     ├── sql/
-    │   ├── apolloconfigdb.sql               # ConfigDB 建库脚本（17 张表）
-    │   └── apolloportaldb.sql               # PortalDB 建库脚本（16 张表）
+    │   ├── apolloconfigdb.sql               # ConfigDB 建库脚本（19 张表）
+    │   └── apolloportaldb.sql               # PortalDB 建库脚本（18 张表）
     ├── configservice/
-    │   ├── apollo-configservice-2.1.0.jar
+    │   ├── apollo-configservice-2.4.0.jar
     │   └── config/application.properties
     ├── adminservice/
-    │   ├── apollo-adminservice-2.1.0.jar
+    │   ├── apollo-adminservice-2.4.0.jar
     │   └── config/application.properties
     ├── portal/
-    │   ├── apollo-portal-2.1.0.jar
+    │   ├── apollo-portal-2.4.0.jar
     │   └── config/
     │       ├── application.properties
     │       └── apollo-env.properties
@@ -98,8 +98,8 @@ dist/
 ### 2. 执行建库脚本
 
 使用达梦管理工具或 `disql` 依次执行：
-1. `sql/apolloconfigdb.sql`（创建 17 张表及初始 `ServerConfig`）
-2. `sql/apolloportaldb.sql`（创建 16 张表、初始 `ServerConfig` 及默认管理员账号 `apollo / admin`）
+1. `sql/apolloconfigdb.sql`（创建 19 张表及初始 `ServerConfig`）
+2. `sql/apolloportaldb.sql`（创建 18 张表、初始 `ServerConfig` 及默认管理员账号 `apollo / admin`）
 
 ### 3. 配置 `eureka.service.url`（重要）
 
@@ -127,7 +127,7 @@ WHERE "Key" = 'eureka.service.url' AND "IsDeleted" = 0;
 
 ```bash
 mkdir -p /opt/apollo-dm
-tar -xzf apollo-dm-2.1.0.tar.gz -C /opt/apollo-dm --strip-components=1
+tar -xzf apollo-dm-2.4.0.tar.gz -C /opt/apollo-dm --strip-components=1
 cd /opt/apollo-dm
 ```
 
@@ -231,7 +231,7 @@ WHERE "Key" = 'eureka.service.url' AND "IsDeleted" = 0;
 
 ### 3. 各节点差异化配置
 
-每台机器解压同一份 `apollo-dm-2.1.0.tar.gz`，仅修改本机负责角色的配置文件：
+每台机器解压同一份 `apollo-dm-2.4.0.tar.gz`，仅修改本机负责角色的配置文件：
 
 - **节点 A（`10.0.0.11`）**：`configservice` 与 `adminservice` 的 `config/application.properties`
   ```properties

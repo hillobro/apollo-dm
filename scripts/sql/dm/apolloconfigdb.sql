@@ -72,6 +72,7 @@ CREATE TABLE "Cluster" (
   "Name" VARCHAR(32) NOT NULL DEFAULT '',
   "AppId" VARCHAR(64) NOT NULL DEFAULT '',
   "ParentClusterId" BIGINT NOT NULL DEFAULT 0,
+  "Comment" VARCHAR(64) DEFAULT NULL,
   "IsDeleted" SMALLINT NOT NULL DEFAULT 0,
   "DeletedAt" BIGINT NOT NULL DEFAULT 0,
   "DataChange_CreatedBy" VARCHAR(64) NOT NULL DEFAULT 'default',
@@ -286,6 +287,7 @@ CREATE TABLE "AccessKey" (
   "Id" BIGINT IDENTITY(1, 1) NOT NULL,
   "AppId" VARCHAR(500) NOT NULL DEFAULT 'default',
   "Secret" VARCHAR(128) NOT NULL DEFAULT '',
+  "Mode" INT NOT NULL DEFAULT 0,
   "IsEnabled" SMALLINT NOT NULL DEFAULT 0,
   "IsDeleted" SMALLINT NOT NULL DEFAULT 0,
   "DeletedAt" BIGINT NOT NULL DEFAULT 0,
@@ -311,6 +313,51 @@ CREATE TABLE "ServiceRegistry" (
 );
 CREATE UNIQUE INDEX "IX_UNIQUE_KEY_ServiceRegistry" ON "ServiceRegistry" ("ServiceName", "Uri");
 CREATE INDEX "IX_ServiceRegistry_DataChange_LastTime" ON "ServiceRegistry" ("DataChange_LastTime");
+
+
+CREATE TABLE "AuditLog" (
+  "Id" BIGINT IDENTITY(1, 1) NOT NULL,
+  "TraceId" VARCHAR(32) NOT NULL DEFAULT '',
+  "SpanId" VARCHAR(32) NOT NULL DEFAULT '',
+  "ParentSpanId" VARCHAR(32) DEFAULT NULL,
+  "FollowsFromSpanId" VARCHAR(32) DEFAULT NULL,
+  "Operator" VARCHAR(64) DEFAULT 'anonymous',
+  "OpType" VARCHAR(50) DEFAULT 'default',
+  "OpName" VARCHAR(150) DEFAULT 'default',
+  "Description" VARCHAR(200) DEFAULT NULL,
+  "IsDeleted" SMALLINT NOT NULL DEFAULT 0,
+  "DeletedAt" BIGINT NOT NULL DEFAULT 0,
+  "DataChange_CreatedBy" VARCHAR(64) DEFAULT NULL,
+  "DataChange_CreatedTime" TIMESTAMP NOT NULL DEFAULT SYSDATE,
+  "DataChange_LastModifiedBy" VARCHAR(64) DEFAULT '',
+  "DataChange_LastTime" TIMESTAMP DEFAULT SYSDATE,
+  CONSTRAINT "PK_AuditLog" PRIMARY KEY ("Id")
+);
+CREATE INDEX "IX_AuditLog_TraceId" ON "AuditLog" ("TraceId");
+CREATE INDEX "IX_AuditLog_OpName" ON "AuditLog" ("OpName");
+CREATE INDEX "IX_AuditLog_DataChange_CreatedTime" ON "AuditLog" ("DataChange_CreatedTime");
+CREATE INDEX "IX_AuditLog_Operator" ON "AuditLog" ("Operator");
+
+
+CREATE TABLE "AuditLogDataInfluence" (
+  "Id" BIGINT IDENTITY(1, 1) NOT NULL,
+  "SpanId" VARCHAR(32) NOT NULL DEFAULT '',
+  "InfluenceEntityId" VARCHAR(50) NOT NULL DEFAULT '0',
+  "InfluenceEntityName" VARCHAR(50) NOT NULL DEFAULT 'default',
+  "FieldName" VARCHAR(50) DEFAULT NULL,
+  "FieldOldValue" VARCHAR(500) DEFAULT NULL,
+  "FieldNewValue" VARCHAR(500) DEFAULT NULL,
+  "IsDeleted" SMALLINT NOT NULL DEFAULT 0,
+  "DeletedAt" BIGINT NOT NULL DEFAULT 0,
+  "DataChange_CreatedBy" VARCHAR(64) DEFAULT NULL,
+  "DataChange_CreatedTime" TIMESTAMP NOT NULL DEFAULT SYSDATE,
+  "DataChange_LastModifiedBy" VARCHAR(64) DEFAULT '',
+  "DataChange_LastTime" TIMESTAMP DEFAULT SYSDATE,
+  CONSTRAINT "PK_AuditLogDataInfluence" PRIMARY KEY ("Id")
+);
+CREATE INDEX "IX_AuditLogDataInfluence_SpanId" ON "AuditLogDataInfluence" ("SpanId");
+CREATE INDEX "IX_AuditLogDataInfluence_CreatedTime" ON "AuditLogDataInfluence" ("DataChange_CreatedTime");
+CREATE INDEX "IX_AuditLogDataInfluence_EntityId" ON "AuditLogDataInfluence" ("InfluenceEntityId");
 
 
 -- Initial configs

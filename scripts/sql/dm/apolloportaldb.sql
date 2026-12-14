@@ -284,3 +284,48 @@ CREATE TABLE SPRING_SESSION_ATTRIBUTES (
                                                REFERENCES SPRING_SESSION(PRIMARY_ID) ON DELETE CASCADE
 );
 
+
+
+CREATE TABLE "AuditLog" (
+  "Id" BIGINT IDENTITY(1, 1) NOT NULL,
+  "TraceId" VARCHAR(32) NOT NULL DEFAULT '',
+  "SpanId" VARCHAR(32) NOT NULL DEFAULT '',
+  "ParentSpanId" VARCHAR(32) DEFAULT NULL,
+  "FollowsFromSpanId" VARCHAR(32) DEFAULT NULL,
+  "Operator" VARCHAR(64) DEFAULT 'anonymous',
+  "OpType" VARCHAR(50) DEFAULT 'default',
+  "OpName" VARCHAR(150) DEFAULT 'default',
+  "Description" VARCHAR(200) DEFAULT NULL,
+  "IsDeleted" SMALLINT NOT NULL DEFAULT 0,
+  "DeletedAt" BIGINT NOT NULL DEFAULT 0,
+  "DataChange_CreatedBy" VARCHAR(64) DEFAULT NULL,
+  "DataChange_CreatedTime" TIMESTAMP NOT NULL DEFAULT SYSDATE,
+  "DataChange_LastModifiedBy" VARCHAR(64) DEFAULT '',
+  "DataChange_LastTime" TIMESTAMP DEFAULT SYSDATE,
+  CONSTRAINT "PK_Portal_AuditLog" PRIMARY KEY ("Id")
+);
+CREATE INDEX "IX_Portal_AuditLog_TraceId" ON "AuditLog" ("TraceId");
+CREATE INDEX "IX_Portal_AuditLog_OpName" ON "AuditLog" ("OpName");
+CREATE INDEX "IX_Portal_AuditLog_CreatedTime" ON "AuditLog" ("DataChange_CreatedTime");
+CREATE INDEX "IX_Portal_AuditLog_Operator" ON "AuditLog" ("Operator");
+
+
+CREATE TABLE "AuditLogDataInfluence" (
+  "Id" BIGINT IDENTITY(1, 1) NOT NULL,
+  "SpanId" VARCHAR(32) NOT NULL DEFAULT '',
+  "InfluenceEntityId" VARCHAR(50) NOT NULL DEFAULT '0',
+  "InfluenceEntityName" VARCHAR(50) NOT NULL DEFAULT 'default',
+  "FieldName" VARCHAR(50) DEFAULT NULL,
+  "FieldOldValue" VARCHAR(500) DEFAULT NULL,
+  "FieldNewValue" VARCHAR(500) DEFAULT NULL,
+  "IsDeleted" SMALLINT NOT NULL DEFAULT 0,
+  "DeletedAt" BIGINT NOT NULL DEFAULT 0,
+  "DataChange_CreatedBy" VARCHAR(64) DEFAULT NULL,
+  "DataChange_CreatedTime" TIMESTAMP NOT NULL DEFAULT SYSDATE,
+  "DataChange_LastModifiedBy" VARCHAR(64) DEFAULT '',
+  "DataChange_LastTime" TIMESTAMP DEFAULT SYSDATE,
+  CONSTRAINT "PK_Portal_AuditLogDataInfluence" PRIMARY KEY ("Id")
+);
+CREATE INDEX "IX_Portal_AuditLogDI_SpanId" ON "AuditLogDataInfluence" ("SpanId");
+CREATE INDEX "IX_Portal_AuditLogDI_CreatedTime" ON "AuditLogDataInfluence" ("DataChange_CreatedTime");
+CREATE INDEX "IX_Portal_AuditLogDI_EntityId" ON "AuditLogDataInfluence" ("InfluenceEntityId");

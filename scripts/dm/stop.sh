@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Apollo 2.1.0 (Dameng DM8) Stop Script
+# Apollo 2.4.0 (Dameng DM8) Stop Script
 #
 # Usage:
 #   Single-node (stop all 3 services):
@@ -10,7 +10,7 @@ set -euo pipefail
 #     ./scripts/stop.sh adminservice configservice
 #     ./scripts/stop.sh portal
 
-VERSION="${APOLLO_VERSION:-2.1.0}"
+VERSION="${APOLLO_VERSION:-2.4.0}"
 
 if [[ $# -eq 0 ]]; then
   SERVICES=(portal adminservice configservice)

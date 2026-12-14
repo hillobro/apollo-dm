@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build and assemble a standalone Dameng DM8 release package for Apollo 2.1.0.
+# Build and assemble a standalone Dameng DM8 release package for Apollo 2.4.0.
 #
 # Output:
-#   dist/apollo-dm-2.1.0/
-#   dist/apollo-dm-2.1.0.tar.gz
+#   dist/apollo-dm-2.4.0/
+#   dist/apollo-dm-2.4.0.tar.gz
 #
 # Environment overrides:
 #   JAVA_HOME        Path to JDK 8 (recommended)
@@ -13,7 +13,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-VERSION="2.1.0"
+VERSION="2.4.0"
 DIST_NAME="apollo-dm-${VERSION}"
 DIST_DIR="${ROOT_DIR}/dist/${DIST_NAME}"
 
